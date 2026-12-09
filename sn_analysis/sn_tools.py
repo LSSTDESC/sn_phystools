@@ -611,7 +611,7 @@ def load_cosmo_data(theDir, dbName, cols_group,
         
     # re-calculate SMoM here if necessary
     if 'wa_fit' not in df.columns:
-        df = recalc(df)
+        df = recalc_smom(df)
 
     for vv in ['Om0', 'w0', 'wa']:
         vvb = 'Cov_{}_{}_fit'.format(vv, vv)
@@ -712,6 +712,45 @@ def recalc(df, cova='Cov_Om0_Om0_fit',
 
     return df
 
+def recalc_smom(df, vara='Om0',varb='w0',
+                delta_chi=6.17):
+    """
+    Function to recalc the SMoM metric
+
+    Parameters
+    ----------
+    df : pandas df
+        Data to process.
+    cova : str, optional
+        first var cov. The default is 'Cov_Om0_Om0_fit'.
+    covb : str, optional
+        second var cov. The default is 'Cov_w0_w0_fit'.
+    covab : str, optional
+        cov(a,b). The default is 'Cov_Om0_w0_fit'.
+    delta_chi : float, optional
+        Chisquare (C.L.). The default is 6.17.
+
+    Returns
+    -------
+    df : pandas df
+        original df plus SMoM value.
+
+    """
+    cova = 'Cov_{}_{}_fit'.format(vara,vara)
+    covb = 'Cov_{}_{}_fit'.format(varb,varb)
+    covab = 'Cov_{}_{}_fit'.format(vara,varb)
+    
+    sigma_a = df[cova]**0.5
+    sigma_b = df[covb]**0.5
+    covab = get_cov_name(vara, varb, df)
+    rho = df[covab]/(sigma_a*sigma_b)
+    smom_inv = delta_chi*sigma_b*sigma_a*(1.-rho**2)**0.5
+
+    df['MoM'] = 1./smom_inv
+    df['sigma_{}'.format(vara)] = sigma_a
+    df['sigma_{}'.format(varb)] = sigma_b
+    
+    return df
 
 def get_spline(df, xvar, yvar,nx=100):
 
