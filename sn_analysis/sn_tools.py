@@ -571,7 +571,7 @@ def transform(dicta):
     return dictb
 
 
-def load_cosmo_data(theDir, dbName, cols_group, spectro_config,
+def load_cosmo_data(theDir, dbName, cols_group,
                     cols=['MoM', 'WFD_TiDES', 'all_Fields']):
     """
 
@@ -585,8 +585,6 @@ def load_cosmo_data(theDir, dbName, cols_group, spectro_config,
         dbName of interest.
     timescale : str
         Time scale (season/year).
-    spectro_config : str
-        survey spectro config.
     cols : list(int), optional
         List of columns to estimate (mean,std). 
         The default is ['MoM', 'WFD_TiDES', 'all_Fields'].
@@ -642,7 +640,7 @@ def load_cosmo_data(theDir, dbName, cols_group, spectro_config,
             dfb['{}_mean'.format(vv)] = 0
             dfb['{}_std'.format(vv)] = 0
     dfb['dbName'] = dbName
-    dfb['spectro_config'] = spectro_config
+    #dfb['spectro'] = spectro_config
 
     return dfb
 
